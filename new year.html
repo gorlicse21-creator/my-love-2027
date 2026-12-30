@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Surprise ✨ For My Love 💖</title>
+  <style>
+    :root {
+      --bg-1: #090512;
+      --bg-2: #220933;
+      --rose: #ff5c8a;
+      --gold: #ffd166;
+      --cream: #fff5f8;
+      --glow: rgba(255, 92, 138, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--bg-2), var(--bg-1) 72%);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--cream);
+      cursor: crosshair;
+    }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(255, 209, 102, 0.45), rgba(255, 92, 138, 0.25), transparent 72%);
+      transition: opacity 0.55s ease;
+    }
+
+    .flash-overlay.active {
+      opacity: 1;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .floater {
+      position: absolute;
+      bottom: -48px;
+      filter: drop-shadow(0 0 10px var(--glow));
+      animation: rise linear infinite;
+      user-select: none;
+    }
+
+    @keyframes rise {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.75) rotate(-8deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.96;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-118vh) translateX(var(--drift, 32px)) scale(1.25) rotate(14deg);
+        opacity: 0;
+      }
+    }
+
+    .card-wrap {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      pointer-events: none;
+    }
+
+    .card {
+      pointer-events: auto;
+      max-width: 590px;
+      width: 100%;
+      text-align: center;
+      padding: 36px 30px;
+      border-radius: 30px;
+      background: rgba(18, 8, 30, 0.62);
+      border: 1px solid rgba(255, 209, 102, 0.34);
+      box-shadow:
+        0 24px 68px rgba(0, 0, 0, 0.6),
+        inset 0 0 36px rgba(255, 92, 138, 0.14);
+      backdrop-filter: blur(14px);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .card.unlocked {
+      border-color: rgba(255, 209, 102, 0.72);
+      box-shadow:
+        0 26px 84px rgba(255, 92, 138, 0.28),
+        0 0 42px rgba(255, 209, 102, 0.22),
+        inset 0 0 42px rgba(255, 209, 102, 0.16);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .meter {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pip {
+      width: 34px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: all 0.3s ease;
+    }
+
+    .pip.done {
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.12;
+      font-weight: 800;
+      background: linear-gradient(120deg, #fff5f8, var(--gold), #ff8fab, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .badge-row {
+      display: none;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .badge-row.show {
+      display: flex;
+      animation: popIn 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.38);
+      color: #ffe8a3;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    p.message {
+      font-size: clamp(1rem, 2.3vw, 1.14rem);
+      line-height: 1.68;
+      color: rgba(255, 245, 248, 0.92);
+      margin-bottom: 26px;
+      min-height: 3.3em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 24px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-surprise {
+      color: #1f0818;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      box-shadow: 0 10px 28px rgba(255, 92, 138, 0.42);
+    }
+
+    .btn-ghost {
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 0.84rem;
+      color: rgba(255, 245, 248, 0.68);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="flash-overlay" id="flash"></div>
+  <div class="floating-layer" id="floaters"></div>
+
+  <main class="card-wrap">
+    <section class="card" id="card">
+      <span class="eyebrow" id="eyebrow">🎁 Click Surprise • Step 1 of 4</span>
+      <div class="meter" aria-hidden="true">
+        <span class="pip done" id="pip0"></span>
+        <span class="pip" id="pip1"></span>
+        <span class="pip" id="pip2"></span>
+        <span class="pip" id="pip3"></span>
+      </div>
+      <h1 id="headline">A Little Secret for 2027 ✨</h1>
+      <div class="badge-row" id="badges">
+        <span class="pill">🥂 2027 Unlocked</span>
+        <span class="pill">💘 Forever Yours</span>
+        <span class="pill">🎆 Grand Finale</span>
+      </div>
+      <p class="message" id="message">
+        Tap <strong>Open Surprise</strong> four times to unwrap something special made just for you 💕
+      </p>
+      <div class="actions">
+        <button class="btn-surprise" id="surpriseBtn" type="button">🎁 Open Surprise (1/4)</button>
+        <button class="btn-ghost" id="fireBtn" type="button">🎇 Extra Fireworks</button>
+        <button class="btn-ghost" id="resetBtn" type="button" style="display:none;">↺ Replay</button>
+      </div>
+      <div class="hint" id="hint">Tip: Every tap on the sky shoots emoji sparks &amp; fireworks ✨</div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    const floaters = document.getElementById("floaters");
+    const flashEl = document.getElementById("flash");
+    const cardEl = document.getElementById("card");
+    const eyebrowEl = document.getElementById("eyebrow");
+    const headlineEl = document.getElementById("headline");
+    const badgesEl = document.getElementById("badges");
+    const messageEl = document.getElementById("message");
+    const surpriseBtn = document.getElementById("surpriseBtn");
+    const fireBtn = document.getElementById("fireBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const hintEl = document.getElementById("hint");
+
+    let width = 0;
+    let height = 0;
+    let clickStep = 0;
+    let finaleMode = false;
+
+    const stars = [];
+    const rockets = [];
+    const sparks = [];
+    const confetti = [];
+    const emojiBursts = [];
+
+    const palette = ["#ff5c8a", "#ffd166", "#ff9ebb", "#c77dff", "#4cc9f0", "#fff5f8"];
+    const floatingSet = ["💖", "✨", "🥂", "🎆", "💘", "🌟", "🎉", "🫶"];
+    const burstEmojis = ["💖", "✨", "🎆", "🥂", "💋", "🎉", "🌟", "🥰"];
+
+    const stages = [
+      {
+        eyebrow: "🎁 Click Surprise • Step 1 of 4",
+        headline: "A Little Secret for 2027 ✨",
+        message: "Tap <strong>Open Surprise</strong> four times to unwrap something special made just for you 💕",
+        btn: "🎁 Open Surprise (1/4)",
+        hint: "Keep going — a spark is waiting behind every click ✨"
+      },
+      {
+        eyebrow: "💌 Clue 2 of 4 • Warmth",
+        headline: "My Favorite Chapter 🫶",
+        message: "Out of every moment in the past year, my favorite view was still your smile. Two more clicks… 😊",
+        btn: "✨ Next Surprise (2/4)",
+        hint: "Confetti is warming up for the midnight reveal 🎊"
+      },
+      {
+        eyebrow: "🥂 Clue 3 of 4 • Almost There",
+        headline: "One Wish Before 2027 🌟",
+        message: "May every sunrise bring you peace, every dream come closer, and my hand stay right next to yours. One last click! 💘",
+        btn: "🎆 Unlock 2027 (3/4)",
+        hint: "Get ready for the grand celebration burst 🎆"
+      },
+      {
+        eyebrow: "🎉 2027 CELEBRATION UNLOCKED 🥂",
+        headline: "Happy New Year 2027, My Love 💖",
+        message: "Here’s to 365 new days of us — louder laughs, deeper love, cozy nights, and fireworks wherever we go. I love you endlessly! 🥰✨",
+        btn: "💖 Celebrate Again!",
+        hint: "Tap anywhere for nonstop 2027 love fireworks 🎇"
+      }
+    ];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initStars() {
+      stars.length = 0;
+      const count = Math.min(160, Math.floor((width * height) / 8000));
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height * 0.82,
+          r: Math.random() * 1.8 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.035 + 0.012
+        });
+      }
+    }
+
+    function spawnFloaters() {
+      const total = 24;
+      for (let i = 0; i < total; i++) {
+        const el = document.createElement("div");
+        el.className = "floater";
+        el.textContent = floatingSet[i % floatingSet.length];
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.fontSize = `${Math.random() * 18 + 15}px`;
+        el.style.setProperty("--drift", `${(Math.random() - 0.5) * 160}px`);
+        const duration = Math.random() * 7 + 7.5;
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${-Math.random() * duration}s`;
+        floaters.appendChild(el);
+      }
+    }
+
+    function triggerGlow() {
+      flashEl.classList.add("active");
+      setTimeout(() => flashEl.classList.remove("active"), 450);
+    }
+
+    function launchRocket(
+      targetX = Math.random() * width * 0.82 + width * 0.09,
+      targetY = Math.random() * height * 0.36 + 65
+    ) {
+      rockets.push({
+        x: width * 0.5 + (Math.random() - 0.5) * width * 0.55,
+        y: height + 12,
+        targetX,
+        targetY,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        speed: 0.06 + Math.random() * 0.025
+      });
+    }
+
+    function explode(x, y, color, intensity = 1) {
+      const count = Math.floor(56 * intensity);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = (Math.random() * 4.8 + 1.3) * intensity;
+        const isHeart = i % 10 === 0;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.017 + 0.01,
+          color: Math.random() > 0.25 ? color : "#ffd166",
+          size: isHeart ? 10 : Math.random() * 2.8 + 1.2,
+          heart: isHeart
+        });
+      }
+
+      for (let i = 0; i < 4; i++) {
+        emojiBursts.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 5.2,
+          vy: (Math.random() - 0.7) * 4.8,
+          char: burstEmojis[Math.floor(Math.random() * burstEmojis.length)],
+          alpha: 1,
+          size: Math.random() * 12 + 18
+        });
+      }
+    }
+
+    function launchConfetti(amount = 85) {
+      for (let i = 0; i < amount; i++) {
+        confetti.push({
+          x: Math.random() * width,
+          y: -20 - Math.random() * height * 0.35,
+          w: Math.random() * 9 + 5,
+          h: Math.random() * 5 + 3,
+          vx: (Math.random() - 0.5) * 2.6,
+          vy: Math.random() * 2.8 + 1.8,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.18,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1
+        });
+      }
+    }
+
+    function drawHeart(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.translate(x, y);
+      ctx.scale(size / 16, size / 16);
+      ctx.beginPath();
+      ctx.moveTo(0, 5);
+      ctx.bezierCurveTo(-8, -4, -16, 4, 0, 15);
+      ctx.bezierCurveTo(16, 4, 8, -4, 0, 5);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loop() {
+      ctx.fillStyle = finaleMode ? "rgba(9, 5, 18, 0.19)" : "rgba(9, 5, 18, 0.24)";
+      ctx.fillRect(0, 0, width, height);
+
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 245, 248, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += (r.targetX - r.x) * r.speed * 2.2;
+        r.y += (r.targetY - r.y) * r.speed * 2.2;
+
+        ctx.fillStyle = r.color;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (Math.hypot(r.targetX - r.x, r.targetY - r.y) < 18) {
+          explode(r.targetX, r.targetY, r.color, finaleMode ? 1.25 : 1);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        if (p.heart) {
+          drawHeart(p.x, p.y, p.size, p.color, p.alpha);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      for (let i = emojiBursts.length - 1; i >= 0; i--) {
+        const e = emojiBursts[i];
+        e.x += e.vx;
+        e.y += e.vy;
+        e.vy += 0.07;
+        e.alpha -= 0.015;
+        if (e.alpha <= 0) {
+          emojiBursts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = e.alpha;
+        ctx.font = `${e.size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(e.char, e.x, e.y);
+        ctx.restore();
+      }
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx + Math.sin(c.rot) * 0.6;
+        c.y += c.vy;
+        c.rot += c.vRot;
+        if (c.y > height + 30) {
+          confetti.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    function applyStage(index) {
+      const st = stages[index];
+      eyebrowEl.textContent = st.eyebrow;
+      headlineEl.textContent = st.headline;
+      messageEl.innerHTML = st.message;
+      surpriseBtn.textContent = st.btn;
+      hintEl.textContent = st.hint;
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`pip${i}`).classList.toggle("done", i <= index);
+      }
+
+      if (index === 3) {
+        finaleMode = true;
+        cardEl.classList.add("unlocked");
+        badgesEl.classList.add("show");
+        resetBtn.style.display = "inline-block";
+        triggerGlow();
+        launchConfetti(140);
+        for (let i = 0; i < 8; i++) {
+          setTimeout(() => launchRocket(), i * 150);
+        }
+      } else {
+        explode(width * 0.5, height * 0.35, palette[index % palette.length], 1.1);
+        launchConfetti(30);
+      }
+    }
+
+    surpriseBtn.addEventListener("click", () => {
+      if (clickStep < 3) {
+        clickStep += 1;
+        applyStage(clickStep);
+      } else {
+        triggerGlow();
+        launchConfetti(90);
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => launchRocket(), i * 130);
+        }
+      }
+    });
+
+    fireBtn.addEventListener("click", () => {
+      triggerGlow();
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => launchRocket(), i * 140);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clickStep = 0;
+      finaleMode = false;
+      cardEl.classList.remove("unlocked");
+      badgesEl.classList.remove("show");
+      resetBtn.style.display = "none";
+      applyStage(0);
+    });
+
+    window.addEventListener("resize", () => {
+      resize();
+      initStars();
+    });
+
+    window.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      launchRocket(e.clientX, e.clientY);
+    });
+
+    resize();
+    initStars();
+    spawnFloaters();
+    launchRocket(width * 0.32, height * 0.28);
+    launchRocket(width * 0.68, height * 0.25);
+    setInterval(() => {
+      const cap = finaleMode ? 6 : 3;
+      if (rockets.length < cap) launchRocket();
+    }, finaleMode ? 850 : 1550);
+    loop();
+  </script>
+</body>
+</html>
